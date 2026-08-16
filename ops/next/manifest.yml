@@ -1,0 +1,51 @@
+# as it's already made for backend, i am just using same variable name here
+# apiVersion: v1
+# kind: Secret
+# metadata:
+#   name: backend-config-secret 
+#   namespace: default
+# data:
+#   DATABASE_URL: cG9zdGdyZXM6Ly9wb3N0Z3JlczpzZWNyZXRwYXNzd29yZEBwb3N0Z3Jlcy1zdmMuZGVmYXVsdC5zdmMuY2x1c3Rlci5sb2NhbDo1NDMyL3Bvc3RncmVz
+
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-next
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: todo-next
+  template:
+    metadata:
+      labels:
+        app: todo-next 
+    spec:
+      containers:
+        - name: todo-next
+          image: jamesnagar/todo-next:1
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: backend-config-secret 
+                  key: DATABASE_URL
+          ports:
+            - containerPort: 3000
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: next-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: todo-next
+  ports:
+    - protocol: TCP
+      targetPort: 3000
+      port: 3000

@@ -1,0 +1,43 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress 
+metadata:
+  name: todo-ingress 
+  namespace: default
+  annotations:
+    # Specifies the NGINX ingress controller should handle this resource
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  ingressClassName: nginx 
+  rules:
+    - host: todo.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: next-svc
+                port: 
+                  number: 3000
+
+    - host: todo-backend.com 
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: backend-svc
+                port: 
+                  number: 8080
+    
+    - host: todo-client.com 
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: react-svc
+                port: 
+                  number: 4173

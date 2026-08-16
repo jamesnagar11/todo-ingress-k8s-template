@@ -1,0 +1,50 @@
+# as it's already made for backend, i am just using same variable name here
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: react-config 
+  namespace: default
+data:
+  VITE_BACKEND_URL: "backend-svc.default.svc.cluster.local:8080"
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-react
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: todo-react
+  template:
+    metadata:
+      labels:
+        app: todo-react
+    spec:
+      containers:
+        - name: todo-react
+          image: jamesnagar/todo-react:1
+          ports:
+            - containerPort: 4173
+          env:
+            - name: VITE_BACKEND_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: react-config 
+                  key: VITE_BACKEND_URL
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: react-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: todo-react
+  ports:
+    - protocol: TCP
+      targetPort: 4173
+      port: 4173

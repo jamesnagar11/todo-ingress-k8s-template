@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { User } from "../lib/types";
 import axios from "axios";
 
-const backend_url = import.meta.env.VITE_BACKEND_URL;
+const backend_url = import.meta.env.VITE_BACKEND_URL || "http://todo-backend.com";
 
 const UserPage = () => {
     const [ users, setUsers ] = useState<User[]>([]);
